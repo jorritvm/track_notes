@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="leaflet/leaflet.css">
+<style>
+  html, body, #map { height: 100%; margin: 0; }
+  .press-marker div {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: #ff9800; border: 2px solid #fff;
+    color: #fff; font: bold 13px/22px sans-serif; text-align: center;
+    box-shadow: 0 1px 4px rgba(0,0,0,.5);
+    box-sizing: border-box;
+  }
+  .press-marker.annotated div { background: #9e9e9e; }
+  .press-marker.active div {
+    background: #e91e63;
+    transform: scale(1.35);
+  }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<script src="qrc:///qtwebchannel/qwebchannel.js"></script>
+<script src="leaflet/leaflet.js"></script>
+<script>
+var map = L.map('map', { zoomControl: true }).setView([50.85, 4.35], 8);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19,
+  attribution: '&copy; OpenStreetMap contributors'
+}).addTo(map);
+
+var bridge = null;
+var trackLine = null;
+var trackBounds = null;
+var pressMarkers = {};   // index -> marker
+var notesLayer = L.layerGroup().addTo(map);
+var pressLayer = L.layerGroup().addTo(map);
+var activePress = null;
+
+new QWebChannel(qt.webChannelTransport, function (channel) {
+  bridge = channel.objects.bridge;
+  bridge.js_ready();
+});
+
+function showTrack(points) {
+  if (trackLine) { map.removeLayer(trackLine); }
+  trackLine = L.polyline(points, { color: '#1565c0', weight: 3, opacity: 0.85 }).addTo(map);
+  trackBounds = trackLine.getBounds();
+  map.fitBounds(trackBounds, { padding: [30, 30] });
+}
+
+function pressIcon(index, annotated, active) {
+  var cls = 'press-marker' + (annotated ? ' annotated' : '') + (active ? ' active' : '');
+  return L.divIcon({ className: cls, html: '<div>' + index + '</div>', iconSize: [26, 26], iconAnchor: [13, 13] });
+}
+
+function showPresses(presses) {
+  pressLayer.clearLayers();
+  pressMarkers = {};
+  presses.forEach(function (p) {
+    var m = L.marker([p.lat, p.lon], {
+      icon: pressIcon(p.index, p.annotated, false),
+      zIndexOffset: 1000
+    }).addTo(pressLayer);
+    m.bindTooltip('Press ' + p.index + ' — ' + p.time + (p.annotated ? ' (already noted)' : ''));
+    m.on('click', function () { if (bridge) bridge.marker_clicked(p.index); });
+    m._press = p;
+    pressMarkers[p.index] = m;
+  });
+}
+
+function showNotes(notes) {
+  notesLayer.clearLayers();
+  notes.forEach(function (n) {
+    var m = L.circleMarker([n.lat, n.lon], {
+      radius: 8, color: '#fff', weight: 2, fillColor: n.color, fillOpacity: 0.95
+    }).addTo(notesLayer);
+    var label = '<b>' + n.name + '</b>' + (n.desc ? '<br>' + n.desc : '');
+    m.bindTooltip(label);
+  });
+}
+
+function focusPress(index, zoom) {
+  clearHighlight();
+  var m = pressMarkers[index];
+  if (!m) return;
+  activePress = m;
+  m.setIcon(pressIcon(m._press.index, m._press.annotated, true));
+  map.setView(m.getLatLng(), zoom || 17, { animate: true });
+}
+
+function clearHighlight() {
+  if (activePress) {
+    activePress.setIcon(pressIcon(activePress._press.index, activePress._press.annotated, false));
+    activePress = null;
+  }
+}
+
+function overview() {
+  clearHighlight();
+  if (trackBounds) { map.fitBounds(trackBounds, { padding: [30, 30] }); }
+}
+
+function clearAll() {
+  if (trackLine) { map.removeLayer(trackLine); trackLine = null; trackBounds = null; }
+  pressLayer.clearLayers();
+  notesLayer.clearLayers();
+  pressMarkers = {};
+  activePress = null;
+}
+</script>
+</body>
+</html>
