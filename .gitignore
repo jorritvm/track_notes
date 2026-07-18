@@ -1,4 +1,8 @@
-data/*
-.idea/*
+data/
+!data/22265356408_ACTIVITY.fit
+!data/activity_22265356408.tcx
 .idea/
-.venv/*
+.venv/
+__pycache__/
+build/
+dist/
