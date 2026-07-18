@@ -5,6 +5,7 @@ Annotate Garmin lap-button presses from a ride and collect them in a GPX databas
 <!-- TOC -->
 * [TrackNotes](#tracknotes)
   * [How it works](#how-it-works)
+  * [Screenshots](#screenshots)
   * [Developer instructions](#developer-instructions)
     * [Set up a local copy](#set-up-a-local-copy)
     * [Build a source tarball / wheel](#build-a-source-tarball--wheel)
@@ -20,6 +21,9 @@ Notes are stored as waypoints in a plain GPX 1.1 file with Garmin Basecamp-style
 (red = blocked, orange = difficult, green = great, blue = other), so the database opens nicely in Basecamp or any other GPX tool. 
 
 Re-importing the same ride recognizes notes you already made, and every save keeps a timestamped backup of the previous database version.
+
+## Screenshots
+[<img src="docs/screenshot_main.png" width="300"/>](docs/screenshot_main.png)
 
 
 ## Developer instructions
