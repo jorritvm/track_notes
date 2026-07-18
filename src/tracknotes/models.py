@@ -6,14 +6,13 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
-CATEGORIES = ("blocked", "overgrown", "private", "dangerous", "other")
+CATEGORIES = ("blocked", "difficult", "great", "other")
 
 CATEGORY_COLORS = {
-    "blocked": "#d81b1b",
-    "overgrown": "#2e7d32",
-    "private": "#6a1b9a",
-    "dangerous": "#ef6c00",
-    "other": "#546e7a",
+    "blocked": "#d81b1b",  # red
+    "difficult": "#ef6c00",  # orange, e.g. overgrown part of the year
+    "great": "#2e7d32",  # green
+    "other": "#1565c0",  # blue
 }
 
 

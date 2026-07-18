@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from PyQt6.QtCore import Qt, pyqtSignal
+from PyQt6.QtGui import QColor, QIcon, QPixmap
 from PyQt6.QtWidgets import (
     QComboBox,
     QHBoxLayout,
@@ -13,7 +14,13 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from tracknotes.models import CATEGORIES, PressPoint
+from tracknotes.models import CATEGORIES, CATEGORY_COLORS, PressPoint
+
+
+def _swatch(color: str) -> QIcon:
+    pixmap = QPixmap(12, 12)
+    pixmap.fill(QColor(color))
+    return QIcon(pixmap)
 
 
 class AnnotationPanel(QWidget):
@@ -38,12 +45,13 @@ class AnnotationPanel(QWidget):
         layout.addSpacing(8)
         layout.addWidget(QLabel("Category:"))
         self.category = QComboBox()
-        self.category.addItems(CATEGORIES)
+        for cat in CATEGORIES:
+            self.category.addItem(_swatch(CATEGORY_COLORS[cat]), cat)
         layout.addWidget(self.category)
 
         layout.addWidget(QLabel("Comment:"))
         self.comment = QPlainTextEdit()
-        self.comment.setPlaceholderText("e.g. path overgrown with brambles, unrideable")
+        self.comment.setPlaceholderText("e.g. overgrown in summer, fine in winter")
         self.comment.setTabChangesFocus(True)
         layout.addWidget(self.comment, 1)
 

@@ -10,7 +10,7 @@ from PyQt6.QtWebChannel import QWebChannel
 from PyQt6.QtWebEngineCore import QWebEngineSettings
 from PyQt6.QtWebEngineWidgets import QWebEngineView
 
-from tracknotes.database import NotesDatabase
+from tracknotes.database import NotesDatabase, waypoint_category
 from tracknotes.models import CATEGORY_COLORS, Activity, PressPoint
 
 _MAP_HTML = Path(__file__).resolve().parent / "map.html"
@@ -95,7 +95,7 @@ class MapWidget(QWebEngineView):
                         "lon": wpt.longitude,
                         "name": wpt.name or (wpt.type or "note"),
                         "desc": wpt.description or "",
-                        "color": CATEGORY_COLORS.get(wpt.type or "", CATEGORY_COLORS["other"]),
+                        "color": CATEGORY_COLORS[waypoint_category(wpt)],
                     }
                 )
         self._js(f"showNotes({json.dumps(notes)});")
